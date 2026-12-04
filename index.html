@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Найди пару — действия воспитателя</title>
+  <style>
+    /* ОФОРМЛЕНИЕ: меняйте эти значения, чтобы перекрасить весь тренажер */
+    :root {
+      --ink: #271b40;
+      --muted: #716880;
+      --accent: #945fe7;
+      --accent-strong: #7943dc;
+      --accent-light: #eee2ff;
+      --sky: #45b3f4;
+      --sky-light: #e8f6ff;
+      --pink: #f9dce9;
+      --butter: #fff0cb;
+      --border: #e7e0f3;
+      --good: #249b78;
+      --bad: #e45b79;
+      --page: #faf8ff;
+      --radius: 25px;
+      --card-shadow: 0 7px 17px rgba(106, 83, 158, .09);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 12% 6%, #e8d5ff 0, transparent 31%), radial-gradient(ellipse at 95% 11%, #dbf1ff 0, transparent 33%), var(--page); color: var(--ink); font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; }
+    button { font: inherit; }
+    .app { max-width: 1320px; margin: 0 auto; padding: 28px 20px 40px; }
+    .shell { padding: clamp(18px, 3.4vw, 37px); background: rgba(255,255,255,.92); border: 5px solid white; border-radius: 41px; box-shadow: 0 12px 40px rgba(112,91,157,.12), inset 0 0 0 2px #e9e1f4; position: relative; overflow: hidden; }
+    .shell::before, .shell::after { content: ''; pointer-events: none; position: absolute; width: 110px; height: 110px; transform: rotate(45deg); opacity: .48; }
+    .shell::before { background: linear-gradient(120deg, #a951ef, #c99eff); left:-80px; top:-78px; }
+    .shell::after { background: linear-gradient(120deg, #ffdb73, #fff5b5); right:-80px; bottom:-78px; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 5px 7px 23px; }
+    .kicker { font-weight: 800; font-size: 11px; color: #8251bc; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 10px; }
+    h1 { font-size: clamp(30px, 4vw, 43px); line-height: 1.1; letter-spacing:-.04em; margin:0 0 11px; font-weight: 850; }
+    .description { color: #665c75; line-height:1.55; font-size: 15px; max-width: 690px; margin: 0; }
+    .hero-icons { display:flex; align-items:center; gap: -4px; flex-shrink:0; padding-right: 7px; }
+    .hero-token { display:grid; place-items:center; border-radius: 27px; border: 5px solid white; width: 74px; height:74px; font-size:32px; box-shadow: 0 9px 18px rgba(91,67,140,.13); }
+    .hero-token.one { background: linear-gradient(145deg,#cfadff,#9d65e9); transform: rotate(-12deg); }
+    .hero-token.two { background: linear-gradient(145deg,#a1e2ff,#4fb8f2); transform: rotate(9deg) translateX(-8px); }
+    .hero-token.three { background: linear-gradient(145deg,#ffedb5,#ffd166); transform: rotate(-7deg) translateX(-16px); }
+    .board-frame { border: 1px solid #e8dff2; background: linear-gradient(136deg,#fff 0%, #fbf8ff 55%, #f7fbff 100%); box-shadow: 0 5px 20px rgba(91,67,140,.04); border-radius: 30px; padding: 22px 18px 20px; }
+    .scroll-note { display:none; color: var(--muted); font-size:12px; margin:2px 6px 12px; }
+    .exercise-scroll { overflow-x:auto; overflow-y:hidden; padding: 0 2px 5px; }
+    .exercise-surface { min-width: 790px; }
+    .heading-grid { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap:100px; padding:0 13px 15px; }
+    .column-heading { display:flex; align-items:center; gap:11px; font-size:19px; font-weight:850; letter-spacing:-.025em; }
+    .heading-icon { width:42px; height:42px; flex-shrink:0; display:grid; place-items:center; border-radius:15px; color:white; font-size:22px; box-shadow:0 3px 8px rgba(102,68,139,.11); }
+    .heading-icon.left { background:linear-gradient(145deg,#b77aff,#884be2); }
+    .heading-icon.right { background:linear-gradient(145deg,#70d3ff,#189ced); }
+    .exercise-board { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:100px; padding: 3px 13px 5px; }
+    .column { display:grid; grid-template-rows: repeat(4, minmax(144px, 1fr)); gap:13px; }
+    .match-card { position:relative; min-height:144px; display:flex; flex-direction:column; justify-content:center; padding: 20px 21px; border-radius:var(--radius); border:2px solid rgba(255,255,255,.95); box-shadow:var(--card-shadow), 0 0 0 1px #e9dcf5; transition:box-shadow .16s, border-color .16s, transform .16s; z-index:1; }
+    .match-card.left { background:linear-gradient(135deg,#f3e7ff 0%, #f0e2ff 100%); }
+    .match-card.right { background:linear-gradient(135deg,#e7f6ff 0%, #dff1ff 100%); }
+    .match-card p { margin:0; font-size:15px; line-height:1.48; font-weight:570; }
+    .match-card.is-selected { box-shadow: 0 0 0 3px #ab7bf4, 0 7px 20px rgba(122,75,208,.16); }
+    .match-card.is-good { box-shadow: 0 0 0 2px #68cbb0, var(--card-shadow); }
+    .match-card.is-bad { box-shadow: 0 0 0 2px #f4a0b6, var(--card-shadow); }
+    .anchor { appearance:none; cursor:crosshair; position:absolute; top:50%; transform:translateY(-50%); width:29px; height:29px; border:5px solid white; border-radius:50%; background: var(--accent); box-shadow:0 0 0 2px #bb96f5, 0 4px 10px rgba(118,77,182,.24); z-index:5; touch-action:none; transition:transform .12s, background .12s, box-shadow .12s; padding:0; }
+    .match-card.left .anchor { right:-15px; }
+    .match-card.right .anchor { left:-15px; background: #35acef; box-shadow:0 0 0 2px #93d9fa, 0 4px 10px rgba(68,168,216,.2); }
+    .anchor:hover, .anchor:focus-visible { transform:translateY(-50%) scale(1.25); outline:none; }
+    .match-card.is-selected .anchor { background:#ffc34b; box-shadow:0 0 0 4px #f8d78e, 0 4px 10px rgba(118,77,182,.2); }
+    .match-card.is-linked .anchor { background:var(--accent-strong); }
+    .match-card.is-good .anchor { background:var(--good); box-shadow:0 0 0 2px #8ce2cb; }
+    .match-card.is-bad .anchor { background:var(--bad); box-shadow:0 0 0 2px #f5b0c1; }
+    .anchor:focus-visible { outline:3px solid #3c3062; outline-offset:6px; }
+    .lines { pointer-events:none; position:absolute; inset:0; width:100%; height:100%; z-index:3; overflow:visible; }
+    .line-halo { fill:none; stroke:#fff; stroke-width:10; stroke-linecap:round; }
+    .line-main { fill:none; stroke:var(--accent); stroke-width:4.5; stroke-linecap:round; filter: drop-shadow(0 2px 2px rgba(121,85,180,.1)); }
+    .line-main.good { stroke:var(--good); }
+    .line-main.bad { stroke:var(--bad); stroke-dasharray:8 7; }
+    .line-main.preview { stroke:var(--sky); stroke-dasharray:8 7; }
+    .toolbar { display:flex; align-items:center; justify-content:space-between; gap:14px; padding: 20px 6px 2px; flex-wrap:wrap; }
+    .counter { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:750; color:#655a78; }
+    .counter-dot { width:12px; height:12px; background:var(--accent); border:3px solid #e8d4ff; border-radius:50%; box-sizing:content-box; }
+    .actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+    .btn { border:0; cursor:pointer; padding:13px 19px; border-radius:16px; font-weight:800; font-size:14px; transition:transform .15s, box-shadow .15s, background .15s; }
+    .btn:hover { transform:translateY(-1px); }
+    .btn:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+    .btn-primary { color:white; background:linear-gradient(135deg,#a977f5,#8250da); box-shadow:0 6px 14px rgba(128,87,212,.23); }
+    .btn-secondary { background:#fff; color:#65507e; border:1px solid #ddd0eb; }
+    .feedback { display:none; font-size:14px; line-height:1.5; border-radius:17px; margin:16px 4px 0; padding:13px 17px; background:#fff9e8; border:1px solid #f4e3b8; color:#775c24; }
+    .feedback.show { display:block; }
+    .feedback.good { background:#ebfff7; border-color:#a6e5d2; color:#17694f; }
+    .feedback.bad { background:#fff0f4; border-color:#f5bdcb; color:#934158; }
+    .footnote { text-align:center; font-size:12px; color:#9a91a8; margin:17px auto 0; }
+    @media (max-width:950px) { .hero-icons { display:none; } .heading-grid, .exercise-board { column-gap:82px; } .match-card p { font-size:14px; } .scroll-note {display:block;} }
+    @media (max-width:800px) { .app {padding: 10px 6px 24px;} .shell {padding:18px 9px; border-radius:26px;} .masthead {padding:3px 12px 19px;} .description{font-size:14px;} .board-frame {padding:14px 6px 12px; border-radius:21px;} .exercise-surface{min-width:790px;} .toolbar {padding:17px 9px 3px;} .footnote {padding:0 8px;} }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after {transition:none!important;} }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="shell">
+      <header class="masthead">
+        <div>
+          <p class="kicker">Практический тренажер · 4 пары</p>
+          <h1>Найди пару</h1>
+          <p class="description">Соедините каждое затруднение ребенка с подходящим действием воспитателя. Нажмите точку слева, затем точку справа — или проведите линию между ними.</p>
+        </div>
+        <div class="hero-icons" aria-hidden="true"><div class="hero-token one">✦</div><div class="hero-token two">✿</div><div class="hero-token three">★</div></div>
+      </header>
+      <section class="board-frame" aria-label="Задание на сопоставление">
+        <p class="scroll-note">↔ Чтобы увидеть обе колонки на небольшом экране, прокрутите задание вбок.</p>
+        <div class="exercise-scroll">
+          <div class="exercise-surface">
+            <div class="heading-grid">
+              <div class="column-heading"><span class="heading-icon left" aria-hidden="true">!</span>Затруднение</div>
+              <div class="column-heading"><span class="heading-icon right" aria-hidden="true">✓</span>Как помочь</div>
+            </div>
+            <div class="exercise-board" id="board">
+              <div class="column" id="leftColumn">
+                <article class="match-card left" data-id="a" data-side="left"><p>Ребенок впервые шнурует картонную фигурку. Он не может продеть шнурок в первое отверстие и просит показать, как это сделать.</p><button class="anchor" type="button" data-id="a" data-side="left" aria-label="Выбрать затруднение 1: шнуровка"></button></article>
+                <article class="match-card left" data-id="b" data-side="left"><p>Ребенок собирает пирамидку из красных и синих колец, чередуя цвета. После красного кольца он снова берет красное.</p><button class="anchor" type="button" data-id="b" data-side="left" aria-label="Выбрать затруднение 2: порядок колец"></button></article>
+                <article class="match-card left" data-id="c" data-side="left"><p>Детали постройки не держатся вместе. Ребенок не понимает, почему они расходятся.</p><button class="anchor" type="button" data-id="c" data-side="left" aria-label="Выбрать затруднение 3: соединение деталей"></button></article>
+                <article class="match-card left" data-id="d" data-side="left"><p>Ребенок уже умеет складывать бумагу гармошкой, но после каждого сгиба смотрит на воспитателя и ждет указаний.</p><button class="anchor" type="button" data-id="d" data-side="left" aria-label="Выбрать затруднение 4: складывание бумаги"></button></article>
+              </div>
+              <div class="column" id="rightColumn">
+                <article class="match-card right" data-id="r3" data-side="right"><p>Вместе проверим соединение деталей, затем предложу ребенку повторить прием.</p><button class="anchor" type="button" data-id="r3" data-side="right" aria-label="Выбрать помощь: вместе проверить соединение деталей"></button></article>
+                <article class="match-card right" data-id="r1" data-side="right"><p>Покажу первое движение и предложу ребенку повторить его самостоятельно.</p><button class="anchor" type="button" data-id="r1" data-side="right" aria-label="Выбрать помощь: показать первое движение"></button></article>
+                <article class="match-card right" data-id="r4" data-side="right"><p>Предложу самостоятельно сделать следующий сгиб и дам время продолжить работу без подсказок.</p><button class="anchor" type="button" data-id="r4" data-side="right" aria-label="Выбрать помощь: продолжить без подсказок"></button></article>
+                <article class="match-card right" data-id="r2" data-side="right"><p>Попрошу сравнить кольца с образцом и найти, где нарушился порядок.</p><button class="anchor" type="button" data-id="r2" data-side="right" aria-label="Выбрать помощь: сравнить кольца с образцом"></button></article>
+              </div>
+              <svg class="lines" id="lines" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="counter"><span class="counter-dot" aria-hidden="true"></span><span id="progress">Соединено: 0 из 4</span></div>
+          <div class="actions"><button class="btn btn-secondary" id="reset" type="button">Начать заново</button><button class="btn btn-primary" id="check" type="button">Проверить пары</button></div>
+        </div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      </section>
+      <p class="footnote">Если хотите изменить соединение, выберите точку слева и укажите другой ответ справа.</p>
+    </div>
+  </main>
+<script>
+  'use strict';
+  // Правильные пары. Карточки справа намеренно расположены в другом порядке.
+  const answers = {a:'r1', b:'r2', c:'r3', d:'r4'};
+  const links = new Map();
+  const board = document.getElementById('board');
+  const svg = document.getElementById('lines');
+  const feedback = document.getElementById('feedback');
+  const progress = document.getElementById('progress');
+  let selected = null;
+  let checked = false;
+  let gesture = null;
+  let suppressClickUntil = 0;
+
+  function anchor(side, id) { return board.querySelector(`.anchor[data-side="${side}"][data-id="${id}"]`); }
+  function card(side, id) { return board.querySelector(`.match-card[data-side="${side}"][data-id="${id}"]`); }
+  function center(el) { const r = el.getBoundingClientRect(), b = board.getBoundingClientRect(); return {x:r.left+r.width/2-b.left, y:r.top+r.height/2-b.top}; }
+  function svgEl(tag, attr) { const el=document.createElementNS('http://www.w3.org/2000/svg',tag); Object.entries(attr).forEach(([key,value])=>el.setAttribute(key,value)); return el; }
+  function path(a,b) { const dx=Math.max(24,(b.x-a.x)*.5); return `M ${a.x} ${a.y} C ${a.x+dx} ${a.y}, ${b.x-dx} ${b.y}, ${b.x} ${b.y}`; }
+  function line(a,b,kind='') { let d=path(a,b); svg.append(svgEl('path',{d,class:'line-halo'})); svg.append(svgEl('path',{d,class:'line-main '+kind})); }
+  function draw() {
+    const width=board.clientWidth, height=board.clientHeight;
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.innerHTML='';
+    for (const [left,right] of links) {
+      const a=anchor('left',left), b=anchor('right',right);
+      if (!a||!b) continue;
+      const kind=checked ? (answers[left]===right ? 'good' : 'bad') : '';
+      line(center(a),center(b),kind);
+    }
+    if (gesture && gesture.moved && gesture.current) line(center(anchor('left',gesture.id)),gesture.current,'preview');
+  }
+  function hideFeedback(){ feedback.textContent=''; feedback.className='feedback'; }
+  function update() {
+    board.querySelectorAll('.match-card').forEach(el => {el.classList.remove('is-selected','is-linked','is-good','is-bad');});
+    if(selected) card('left',selected).classList.add('is-selected');
+    for (const [left,right] of links) {
+      const l=card('left',left),r=card('right',right);
+      const kind=checked ? (answers[left]===right ? 'is-good':'is-bad') : 'is-linked';
+      l.classList.add(kind); r.classList.add(kind);
+    }
+    progress.textContent=`Соединено: ${links.size} из 4`;
+    draw();
+  }
+  function selectLeft(id) {
+    if (selected === id) { selected=null; update(); return; }
+    selected=id;
+    if (links.has(id)) { links.delete(id); checked=false; hideFeedback(); }
+    update();
+  }
+  function connect(left,right) {
+    for (const [oldLeft,oldRight] of links) if (oldRight===right) links.delete(oldLeft);
+    links.set(left,right);
+    selected=null; checked=false; hideFeedback(); update();
+  }
+  function chooseRight(id) {
+    if(selected) {connect(selected,id); return;}
+    const link=[...links].find(([,right])=>right===id);
+    if (link) {links.delete(link[0]); checked=false; hideFeedback(); update(); return;}
+    feedback.textContent='Сначала нажмите точку рядом с затруднением слева.';
+    feedback.className='feedback show';
+  }
+  board.querySelectorAll('.anchor').forEach(el=>el.addEventListener('click',()=>{
+    if(Date.now()<suppressClickUntil) return;
+    if(el.dataset.side==='left') selectLeft(el.dataset.id); else chooseRight(el.dataset.id);
+  }));
+  board.querySelectorAll('.anchor[data-side="left"]').forEach(el=>el.addEventListener('pointerdown', e=>{
+    if(e.button!==0) return;
+    gesture={id:el.dataset.id, startX:e.clientX, startY:e.clientY, current:null, moved:false};
+    el.setPointerCapture(e.pointerId);
+  }));
+  board.addEventListener('pointermove',e=>{
+    if(!gesture) return;
+    if(Math.hypot(e.clientX-gesture.startX,e.clientY-gesture.startY)>7) gesture.moved=true;
+    if(gesture.moved){
+      let b=board.getBoundingClientRect();
+      gesture.current={x:e.clientX-b.left,y:e.clientY-b.top};
+      draw();
+    }
+  });
+  function finishGesture(e) {
+    if(!gesture) return;
+    const g=gesture;
+    gesture=null;
+    if(g.moved){
+      suppressClickUntil=Date.now()+250;
+      const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-side="right"][data-id]');
+      if(target && board.contains(target)) connect(g.id,target.dataset.id);
+      else { selected=g.id; update(); }
+    } else draw();
+  }
+  board.addEventListener('pointerup',finishGesture);
+  board.addEventListener('pointercancel',()=>{gesture=null;draw();});
+  document.getElementById('reset').addEventListener('click',()=>{links.clear(); selected=null; checked=false; hideFeedback(); update();});
+  document.getElementById('check').addEventListener('click',()=>{
+    if(links.size<4){
+      feedback.textContent=`Соедините все четыре пары. Пока готово ${links.size} из 4.`;
+      feedback.className='feedback show'; return;
+    }
+    checked=true; selected=null;
+    const count=[...links].filter(([left,right])=>answers[left]===right).length;
+    if(count===4){
+      feedback.textContent='Отлично! Все четыре пары найдены верно. Вы выбрали подходящие способы помощи ребенку.';
+      feedback.className='feedback show good';
+    }else{
+      feedback.textContent=`Верно: ${count} из 4. Зеленые линии — правильные пары, розовые пунктирные — ошибки. Выберите точку слева, чтобы исправить соединение.`;
+      feedback.className='feedback show bad';
+    }
+    update();
+  });
+  if(typeof ResizeObserver!=='undefined') new ResizeObserver(draw).observe(board);
+  window.addEventListener('resize',draw);
+  window.addEventListener('load',draw);
+  update();
+</script>
+</body>
+</html>
