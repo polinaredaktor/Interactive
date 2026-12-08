@@ -56,7 +56,8 @@
     }
     .symbol.left { background: linear-gradient(145deg,#b984f5,#8c50d5); }
     .symbol.right { background: linear-gradient(145deg,#f7a3c6,#e16b9d); }
-    .symbol::after { content: ''; background: white; width: 10px; height: 10px; border-radius: 50%; }
+    .symbol { color: #fff; font-weight: 850; font-size: 21px; line-height: 1; }
+    .symbol.right { font-size: 20px; }
     .board { position: relative; }
     .column { display: grid; grid-template-rows: repeat(4, 140px); row-gap: 11px; }
     .match-card {
@@ -94,15 +95,22 @@
     .stroke.correct { stroke: var(--green); }
     .stroke.incorrect { stroke: var(--red); stroke-dasharray: 6 6; }
     .stroke.preview { stroke: var(--pink); stroke-dasharray: 6 6; }
-    .controls { display: flex; justify-content: center; margin-top: 17px; }
+    .controls { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 17px; }
     .check {
-      min-width: 158px; border: none; color: white;
+      min-width: 142px; border: none; color: white;
       background: linear-gradient(135deg,#a775ec,#7d47d1); border-radius: 14px;
       padding: 12px 25px; font-size: 15px; font-weight: 800;
       cursor: pointer; box-shadow: 0 5px 13px rgba(125,71,209,.21);
     }
     .check:hover { background: linear-gradient(135deg,#9b64e8,#6f39c0); }
-    .check:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+    .check:focus-visible, .reset:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+    .reset {
+      min-width: 118px; border: 2px solid #d5bee9; color: #74459d;
+      background: #fff; border-radius: 14px; padding: 10px 19px;
+      font-size: 15px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 3px 9px rgba(114,85,165,.07);
+    }
+    .reset:hover { background: #f7efff; border-color: #b992dc; }
     .feedback { display: none; border-radius: 12px; background: #f6edff; color: #674395; border: 1px solid #e1ccfb; margin-top: 14px; padding: 11px 13px; font-size: 13px; line-height: 1.5; }
     .feedback.show { display: block; }
     .feedback.correct { color: #17684d; background: #edfff8; border-color: #b6e4d4; }
@@ -119,8 +127,8 @@
         <div class="board-viewport">
           <div class="board-surface">
             <div class="headings">
-              <div class="column-title"><span class="symbol left" aria-hidden="true"></span>Затруднение</div>
-              <div class="column-title"><span class="symbol right" aria-hidden="true"></span>Как помочь</div>
+              <div class="column-title"><span class="symbol left" aria-hidden="true">?</span>Затруднение</div>
+              <div class="column-title"><span class="symbol right" aria-hidden="true">✓</span>Как помочь</div>
             </div>
             <div class="board" id="board">
               <div class="column">
@@ -141,6 +149,7 @@
         </div>
       </div>
       <div class="controls">
+        <button class="reset" id="reset" type="button">Сбросить</button>
         <button class="check" id="check" type="button">Проверить</button>
       </div>
       <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
@@ -236,6 +245,15 @@
     } else draw();
   });
   board.addEventListener('pointercancel', () => {drag=null;draw();});
+  document.getElementById('reset').addEventListener('click', () => {
+    links.clear();
+    selected = null;
+    checked = false;
+    drag = null;
+    suppressClickUntil = 0;
+    hideFeedback();
+    repaint();
+  });
   document.getElementById('check').addEventListener('click', () => {
     if (links.size !== Object.keys(answers).length) {
       feedback.textContent = `Соедините все пары. Пока готово ${links.size} из 4.`;
