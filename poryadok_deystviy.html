@@ -16,7 +16,8 @@
     body { margin:0; color:var(--ink); background:#fff; font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
     button { font:inherit; -webkit-tap-highlight-color:transparent; }
     button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
-    .trainer { width:100%; max-width:780px; margin:0 auto; padding:6px; }
+    /* Компактная версия: ширина меньше разрешенных 780 px, на мобильном 100%. */
+    .trainer { width:100%; max-width:670px; margin:0 auto; padding:6px; }
     .frame {
       isolation:isolate; position:relative; overflow:hidden;
       padding:34px 18px 16px; border:2px solid #e8dafa; border-radius:30px;
@@ -38,16 +39,16 @@
       padding:11px 12px; border:1px solid #ebdff7; border-radius:22px;
       background:linear-gradient(130deg,#faf5ff,#fff8fc 48%,#fffaf0);
     }
-    .steps { display:grid; gap:7px; }
-    .step-row { display:grid; grid-template-columns:31px minmax(0,1fr); align-items:center; gap:8px; min-width:0; }
-    .step-number { color:#71529c; font-size:19px; line-height:1; font-weight:850; text-align:center; font-variant-numeric:tabular-nums; }
+    .steps { display:grid; gap:8px; }
+    .step-row { display:grid; grid-template-columns:31px minmax(0,1fr); align-items:center; gap:9px; min-width:0; }
+    .step-number { color:#71529c; font-size:18px; line-height:1; font-weight:800; text-align:center; font-variant-numeric:tabular-nums; }
     .step-card {
       --shade1:#fff4f6; --shade2:#ffe9ed; --accent:#93435c;
       display:block; min-width:0; width:100%; text-align:left; position:relative;
-      border:2px solid #f6cbd4; border-radius:13px;
+      border:1.5px solid #f3cdd8; border-radius:14px;
       background:linear-gradient(120deg,var(--shade1),var(--shade2));
-      padding:10px 12px; color:#382d48;
-      font-size:13.6px; font-weight:450; line-height:1.35;
+      padding:11px 14px; color:#382d48;
+      font-size:14.5px; font-weight:450; line-height:1.47;
       box-shadow:0 4px 11px rgba(99,72,149,.09), 0 0 0 1px rgba(119,85,157,.055);
       cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none;
       transition:border-color .15s,background .15s,box-shadow .15s,transform .15s;
@@ -98,7 +99,7 @@
       .board { border-radius:18px; padding:9px 8px; }
       .step-row { grid-template-columns:23px minmax(0,1fr); gap:5px; }
       .step-number { font-size:17px; }
-      .step-card { font-size:14px; line-height:1.45; padding:11px 10px; }
+      .step-card { font-size:14px; line-height:1.48; padding:11px 11px; }
       .control { font-size:14px; min-height:44px; }
       .result { flex:1 0 100%; min-height:0; }
     }
@@ -106,7 +107,7 @@
       .trainer { padding:3px; }
       .frame { padding-right:10px; padding-left:10px; }
       .board { padding:8px 6px; }
-      .step-card { font-size:13.6px; }
+      .step-card { font-size:13.8px; }
       .action-row { gap:7px; }
     }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none !important; } }
