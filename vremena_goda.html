@@ -26,9 +26,10 @@
     .frame:before,.frame:after { content: ""; position: absolute; width: 120px; height: 85px; border-radius: 55%; pointer-events: none; z-index: -1; }
     .frame:before { top:-45px; left:-43px; transform:rotate(-25deg); background:linear-gradient(130deg,#a873ed,#e4c7ff); }
     .frame:after { top:-49px; right:-34px; transform:rotate(22deg); background:linear-gradient(125deg,#fff1ad,#f7cb78); }
-    .heading { max-width: 650px; margin: 0 auto 20px; text-align: center; }
-    h1 { margin:0 0 9px; font-size:clamp(21px,3.8vw,27px); font-weight:850; letter-spacing:-.03em; line-height:1.18; text-wrap:balance; }
-    .instruction { margin:0 auto; max-width:610px; color:#5f566f; font-size:14.5px; line-height:1.5; }
+    .heading { margin: 0 0 12px; text-align: left; }
+    .instruction-line { margin:0; color:#3f3258; font-size:clamp(18px,2.5vw,21px); line-height:1.38; }
+    .instruction-line strong { font-weight:850; color:#2f2344; }
+    .instruction-line span { font-weight:500; }
     .seasons-board { padding: 11px; border: 1px solid #ebdff7; border-radius: 27px;
       background:linear-gradient(130deg,#faf5ff,#fff8fc 48%,#fffaf0); }
     .seasons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
@@ -68,6 +69,10 @@
     .situation-card.source-drag { opacity:.28; }
     .drop-slot .situation-card { min-height:82px; height:100%; padding:11px; font-size:13.6px; border-color:transparent; box-shadow:none; }
     .drop-slot .situation-card.selected { border:2px solid #8154d1; }
+    .drop-slot.eval-correct { border-style: solid; border-color:#6fcb89; background:#eefaf1; box-shadow: inset 0 0 0 1.5px rgba(111,203,137,.28); }
+    .drop-slot.eval-incorrect { border-style: solid; border-color:#ee8b9a; background:#fff1f4; box-shadow: inset 0 0 0 1.5px rgba(238,139,154,.26); }
+    .drop-slot.eval-correct .situation-card { background:#f7fff9; border-color:#6fcb89; }
+    .drop-slot.eval-incorrect .situation-card { background:#fff7f8; border-color:#ee8b9a; }
     .drag-ghost { position:fixed; z-index:9999; pointer-events:none; opacity:.95; transform:rotate(-2deg); margin:0;
       box-shadow:0 15px 35px rgba(68,40,104,.19); border-color:#ad86e5; }
     .action-row { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:10px; margin-top:17px; }
@@ -85,8 +90,7 @@
     @media (min-width: 621px) {
       .frame { padding: 16px 18px 13px; }
       .heading { margin-bottom: 11px; }
-      h1 { font-size: 23px; margin-bottom: 5px; }
-      .instruction { font-size: 13px; line-height: 1.35; }
+      .instruction-line { font-size: 18px; line-height: 1.3; }
       .seasons-board { padding: 7px; border-radius: 20px; }
       .seasons { gap: 8px; }
       .season { padding: 7px 9px; border-radius: 17px; }
@@ -125,12 +129,12 @@
       .drop-slot .situation-card { min-height:73px; font-size:14.5px; }
       .tray { grid-template-columns:1fr; padding:10px; }
       .situation-card { min-height:74px; font-size:14.5px; }
-      .instruction { font-size:14px; }
+      .instruction-line { font-size:16px; }
     }
     @media (max-width:360px) {
       .trainer { padding:3px; }
       .frame { padding:20px 10px 13px; border-radius:20px; }
-      h1 { font-size:21px; }
+      .instruction-line { font-size:15px; }
       .season { padding:10px; }
       .tray { padding:8px; }
       .control { font-size:14px; padding:10px 15px; }
@@ -140,10 +144,9 @@
 </head>
 <body>
   <main class="trainer" id="trainer">
-    <section class="frame" aria-labelledby="page-title">
-      <header class="heading">
-        <h1 id="page-title">Распределяем ситуации по временам года</h1>
-        <p class="instruction">Распределите ситуации по временам года. Перетащите каждую карточку в блок подходящего сезона.</p>
+    <section class="frame" aria-label="Тренажер по временам года">
+      <header class="heading" aria-label="Задание">
+        <p class="instruction-line"><strong>Задание:</strong> <span>Распределите ситуации по временам года.</span></p>
       </header>
       <section class="seasons-board" aria-label="Времена года">
         <div class="seasons" id="seasons"></div>
@@ -186,6 +189,7 @@
   const announcer=document.getElementById('announcer');
   const surface=document.querySelector('.frame');
   let assignments;
+  let checkStatus=null;
   let selectedId=null;
   let pressed=null;
   let lastDragEnd=-1000;
@@ -215,7 +219,7 @@
     selectedId=null;
     clearResult();
   }
-  function clearResult(){resultEl.textContent='';resultEl.removeAttribute('data-status');}
+  function clearResult(){resultEl.textContent='';resultEl.removeAttribute('data-status');checkStatus=null;}
   function whereIs(id){
     for (const season of seasonInfo){
       const idx=assignments[season.id].indexOf(id);
@@ -232,7 +236,8 @@
     seasonEl.innerHTML=seasonInfo.map(season=>{
       const fields=assignments[season.id].map((id,i)=>{
         const aria=`Поле ${i+1}, ${season.name.toLowerCase()}`;
-        return `<div role="button" tabindex="0" class="drop-slot${id===null?' empty':''}" data-season="${season.id}" data-index="${i}" aria-label="${aria}">${id===null?'':cardMarkup(id)}</div>`;
+        const evalClass = checkStatus && id ? (cardsById[id].season===season.id ? ' eval-correct' : ' eval-incorrect') : '';
+        return `<div role="button" tabindex="0" class="drop-slot${id===null?' empty':''}${evalClass}" data-season="${season.id}" data-index="${i}" aria-label="${aria}">${id===null?'':cardMarkup(id)}</div>`;
       }).join('');
       return `<section class="season season-${season.id}" aria-label="${season.name}">
         <h2 class="season-title"><img class="season-icon" src="${season.icon}" alt="">${season.name}</h2>
@@ -375,9 +380,11 @@
   document.getElementById('check').addEventListener('click',()=>{
     const count=seasonInfo.reduce((sum,season)=>sum+assignments[season.id].filter(Boolean).length,0);
     const correct=count===8 && seasonInfo.every(season=>assignments[season.id].every(id=>id && cardsById[id].season===season.id));
+    checkStatus=correct?'correct':'incorrect';
     resultEl.textContent=correct?'Верно':'Неверно';
-    resultEl.dataset.status=correct?'correct':'incorrect';
-    announcer.textContent=correct?'Все ситуации распределены правильно.':'Есть ошибки или нераспределенные карточки. Можно изменить ответы и проверить снова.';
+    resultEl.dataset.status=checkStatus;
+    render();
+    announcer.textContent=correct?'Все ситуации распределены правильно. Верные варианты подсвечены зеленым.':'Есть ошибки или нераспределенные карточки. Верные варианты подсвечены зеленым, неверные — красным. Можно изменить ответы и проверить снова.';
   });
   document.getElementById('reset').addEventListener('click',()=>{
     if(pressed)endDrag(pressed.startX,pressed.startY,false);
