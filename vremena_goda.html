@@ -81,6 +81,39 @@
     .reset { color:#544070; background:linear-gradient(140deg,#f1e6ff,#e9d8fa); }
     .check { color:white; background:linear-gradient(140deg,#9f75e2,#7b4ec1); box-shadow:0 6px 14px rgba(127,75,201,.16); }
     .sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+    /* Компактная компьютерная версия: все восемь ситуаций видны без высокого пустого поля. */
+    @media (min-width: 621px) {
+      .frame { padding: 16px 18px 13px; }
+      .heading { margin-bottom: 11px; }
+      h1 { font-size: 23px; margin-bottom: 5px; }
+      .instruction { font-size: 13px; line-height: 1.35; }
+      .seasons-board { padding: 7px; border-radius: 20px; }
+      .seasons { gap: 8px; }
+      .season { padding: 7px 9px; border-radius: 17px; }
+      .season-title { font-size: 16px; margin-bottom: 5px; gap: 7px; }
+      .season-icon { width: 32px; height: 32px; border-radius: 10px; }
+      .slots { gap: 5px; }
+      .drop-slot { min-height: 56px; padding: 3px; border-radius: 10px; border-width: 1.5px; }
+      .drop-slot.empty:after { width: 22px; height: 3px; }
+      .drop-slot:has(.situation-card) { padding: 2px; }
+      .drop-slot .situation-card { min-height: 52px; padding: 5px 8px; font-size: 12.6px; line-height: 1.3; border-radius: 9px; }
+      .situations-title { margin: 11px 0 7px 3px; font-size: 15px; }
+      .tray { min-height: 56px; padding: 7px; gap: 6px; border-radius: 16px; }
+      .tray .situation-card { min-height: 60px; padding: 7px 9px; font-size: 13px; line-height: 1.34; border-radius: 10px; }
+      .action-row { margin-top: 10px; gap: 8px; }
+      .control { min-height: 40px; padding: 8px 15px; font-size: 13px; border-radius: 11px; }
+      /* Дополнительное уплотнение без уменьшения ширины и с сохранением текста. */
+      .drop-slot { min-height: 45px; }
+      .tray .situation-card { min-height: 52px; font-size: 12.8px; line-height: 1.28; padding: 5px 8px; }
+      .seasons { gap: 6px; }
+      .season-title { margin-bottom: 3px; }
+      .season-icon { width: 29px; height: 29px; }
+      .situations-title { margin-top: 8px; }
+      .frame { padding-top: 12px; }
+      .season { padding: 6px 8px; }
+      .heading { margin-bottom: 8px; }
+      .tray { gap: 5px; }
+    }
     @media (max-width:620px) {
       .frame { padding:21px 13px 15px; border-radius:23px; }
       .seasons-board { padding:9px; border-radius:19px; }
