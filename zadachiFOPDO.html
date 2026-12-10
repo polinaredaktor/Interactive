@@ -29,7 +29,7 @@
     .frame::before,.frame::after{content:"";position:absolute;pointer-events:none;width:150px;height:78px;opacity:.75;z-index:0}
     .frame::before{top:-40px;left:-38px;transform:rotate(-23deg);border-radius:50%;background:linear-gradient(130deg,#a86feb,#e4c6ff)}
     .frame::after{top:-41px;right:-40px;transform:rotate(23deg);border-radius:50%;background:linear-gradient(130deg,#fff2ad,#fad27f)}
-    .trainer-header{position:relative;z-index:1;text-align:left;margin:0 0 12px;padding-left:22px}
+    .trainer-header{position:relative;z-index:1;text-align:left;margin:0 0 12px;padding:24px 0 0 22px}
     .description{margin:0;color:#3f3258;font-size:clamp(18px,2.5vw,21px);font-weight:500;line-height:1.38}
     .description strong{color:#2f2344;font-weight:850}
     @media (min-width:621px){.description{font-size:18px;line-height:1.3}}
@@ -135,13 +135,58 @@
     }
     @media (max-width:360px){.description{font-size:15px}}
     @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+
+
+    /* Единый стиль серии: одинаковые верхняя рамка, строка задания и кнопки. */
+    .trainer { max-width:780px; width:100%; margin:0 auto; padding:6px; }
+    .frame {
+      position:relative; isolation:isolate; overflow:hidden;
+      padding:34px 18px 16px;
+      border:2px solid #e8dafa; border-radius:30px;
+      background:radial-gradient(ellipse at 10% 1%,#f1e4ff,transparent 34%),
+                 radial-gradient(ellipse at 98% 0%,#fff0d4,transparent 29%),#fffdfd;
+      box-shadow:0 12px 25px rgba(113,81,172,.12), inset 0 0 0 5px white;
+    }
+    .frame::before, .frame::after {
+      content:""; position:absolute; z-index:0; pointer-events:none;
+      top:-48px; width:120px; height:75px; border-radius:55%; opacity:.9; transform:none;
+    }
+    .frame::before { left:-40px; background:linear-gradient(130deg,#a873ed,#e4c7ff); }
+    .frame::after { right:-40px; background:linear-gradient(125deg,#fff1ad,#f7cb78); }
+    .frame > * { position:relative; z-index:1; }
+    .edu-task-wrap { text-align:left; margin:0 0 12px; padding:0 0 0 12px; }
+    .edu-task { margin:0; color:#3f3258; font-size:18px; font-weight:500; line-height:1.35; text-align:left; }
+    .edu-task strong { color:#2f2344; font-weight:850; }
+    .board, .seasons-board {
+      background:linear-gradient(130deg,#faf5ff,#fff8fc 48%,#fffaf0);
+      border:1px solid #ebdff7; border-radius:22px;
+    }
+    .control, .footer .reset {
+      border:0; min-height:44px; border-radius:13px;
+      padding:10px 16px; font-family:inherit; font-size:15px; font-weight:770;
+      line-height:1.2; cursor:pointer;
+      transition:filter .16s ease,transform .16s ease;
+    }
+    .control:hover, .footer .reset:hover { filter:brightness(.98); transform:translateY(-1px); }
+    .control:active, .footer .reset:active { transform:none; }
+    .control.reset, .footer .reset { color:#544070; background:linear-gradient(140deg,#f1e6ff,#e9d8fa); }
+    .control.check { color:#fff; background:linear-gradient(140deg,#9f75e2,#7b4ec1); }
+    .footer, .action-row { margin-top:12px; gap:8px; }
+    @media (max-width:620px) {
+      .frame { padding:32px 13px 14px; border-radius:22px; }
+      .edu-task-wrap { padding-left:8px; }
+      .edu-task { font-size:16px; line-height:1.45; }
+      .board, .seasons-board { border-radius:18px; }
+      .control, .footer .reset { font-size:14px; min-height:44px; }
+    }
+    @media (max-width:360px) { .trainer { padding:3px; } }
   </style>
 </head>
 <body>
   <main class="trainer" id="trainer">
-    <section class="frame" aria-labelledby="trainer-title">
-      <header class="trainer-header" id="trainer-title">
-        <p class="description"><strong>Задание:</strong> Нажмите на вид продуктивной деятельности, чтобы открыть задачи по ФОП ДО и примеры действий воспитателя.</p>
+    <section class="frame" aria-label="Интерактивный справочник по ФОП ДО">
+      <header class="edu-task-wrap" aria-label="Задание">
+        <p class="edu-task"><strong>Задание:</strong> <span>Нажмите на вид продуктивной деятельности, чтобы открыть задачи по ФОП ДО и примеры действий воспитателя.</span></p>
       </header>
       <div class="board" id="board" aria-label="Виды продуктивной деятельности"></div>
       <div class="footer"><button type="button" class="reset" id="reset">Сбросить</button></div>
@@ -151,43 +196,193 @@
   <script>
     'use strict';
     const activities = [
+  {
+    "id": "drawing",
+    "name": "Рисование",
+    "theme": "drawing",
+    "details": [
       {
-        id:'drawing', name:'Рисование', theme:'drawing',
-        details:[
-          { age:'3–4 года', task:'учить детей ритмично наносить линии, штрихи, пятна и мазки.', action:[ 'Предложите детям нарисовать падающие листья.', 'Покажите, как наносить мазки кистью.' ] },
-          { age:'4–5 лет', task:'учить детей смешивать краски для получения новых цветов и оттенков.', action:[ 'Предложите детям нарисовать осеннее дерево.', 'Покажите, как смешивать краски для получения нужного цвета.' ] },
-          { age:'5–6 лет', task:[ 'Учить детей создавать сюжетные композиции по мотивам литературных произведений.', 'Учить детей располагать изображения на листе.' ], action:[ 'Предложите детям нарисовать сюжет «Кого встретил Колобок».', 'Покажите, как расположить персонажей на листе.' ] },
-          { age:'6–7 лет', task:[ 'Совершенствовать умение детей рисовать с натуры.', 'Учить детей передавать форму, пропорции и характерные особенности предметов.' ], action:[ 'Предложите детям нарисовать предмет с натуры.', 'Обратите внимание детей на его форму, пропорции и характерные детали.' ] }
+        "age": "3–4 года",
+        "task": "учить детей ритмично наносить линии, штрихи, пятна и мазки.",
+        "action": [
+          "Предложите детям нарисовать падающие листья.",
+          "Покажите, как наносить мазки кистью."
         ]
       },
       {
-        id:'clay', name:'Лепка', theme:'clay',
-        details:[
-          { age:'3–4 года', task:'учить детей раскатывать пластилин круговыми движениями.', action:[ 'Предложите детям слепить яблоки.', 'Покажите, как раскатывать комочек пластилина между ладонями.' ] },
-          { age:'4–5 лет', task:'учить детей прищипывать мелкие детали.', action:[ 'Предложите детям слепить птичку.', 'Покажите, как прищипнуть пластилин, чтобы получился клюв.' ] },
-          { age:'5–6 лет', task:[ 'Учить детей лепить фигуры животных, передавая их характерные особенности.', 'Учить детей объединять несколько фигур в сюжетную композицию.' ], action:[ 'Предложите детям слепить курицу с цыплятами.', 'Помогите передать особенности фигур и объединить их в общую композицию.' ] },
-          { age:'6–7 лет', task:[ 'Учить детей передавать позы и движения фигур.', 'Учить детей создавать композиции из нескольких фигур, передавать их пропорции.' ], action:[ 'Предложите детям создать композицию «Дети делают гимнастику».', 'Помогите передать разные позы, движения и пропорции фигур.' ] }
+        "age": "4–5 лет",
+        "task": "учить детей смешивать краски для получения новых цветов и оттенков.",
+        "action": [
+          "Предложите детям нарисовать осеннее дерево.",
+          "Покажите, как смешивать краски для получения нужного цвета."
         ]
       },
       {
-        id:'applique', name:'Аппликация', theme:'applique',
-        details:[
-          { age:'3–4 года', task:[ 'Учить детей составлять изображения из готовых деталей.', 'Учить детей аккуратно наклеивать детали на бумагу.' ], action:[ 'Предложите детям составить изображение из готовых деталей.', 'Покажите, как расположить детали на бумаге и приклеить их.' ] },
-          { age:'4–5 лет', task:'учить детей вырезать круглые и овальные формы путем скругления углов.', action:[ 'Предложите детям сделать аппликацию с фруктами.', 'Покажите, как вырезать круг из квадрата и овал из прямоугольника.' ] },
-          { age:'5–6 лет', task:'учить детей вырезать симметричные изображения из бумаги, сложенной пополам.', action:[ 'Предложите детям вырезать цветок.', 'Покажите, как сложить бумагу пополам и вырезать симметричное изображение.' ] },
-          { age:'6–7 лет', task:[ 'Учить детей создавать предметные и сюжетные изображения по замыслу.', 'Поощрять использование разных приемов аппликации.' ], action:[ 'Предложите детям создать композицию с птицами по собственному замыслу.', 'Предложите использовать вырезание, обрывание бумаги и наклеивание деталей.' ] }
+        "age": "5–6 лет",
+        "task": [
+          "Учить детей создавать сюжетные композиции по мотивам литературных произведений.",
+          "Учить детей располагать изображения на листе."
+        ],
+        "action": [
+          "Предложите детям нарисовать сюжет «Кого встретил Колобок».",
+          "Попросите детей выбрать, где расположить персонажей, чтобы передать события сказки."
         ]
       },
       {
-        id:'building', name:'Конструирование', theme:'building',
-        details:[
-          { age:'3–4 года', task:'учить детей располагать строительные детали вертикально, плотно друг к другу или на расстоянии.', action:[ 'Предложите детям построить заборчик.', 'Покажите, как ставить кирпичики в ряд.' ] },
-          { age:'4–5 лет', task:[ 'Учить детей анализировать образец постройки и выделять основные части.', 'Учить детей подбирать строительные детали с учетом их формы, величины и устойчивости.' ], action:[ 'Предложите детям построить гараж для нескольких машин.', 'Помогите выделить основные части постройки и подобрать подходящие детали.' ] },
-          { age:'5–6 лет', task:[ 'Учить детей выделять основные части и характерные детали конструкций.', 'Учить детей строить по рисунку и самостоятельно подбирать строительный материал.' ], action:[ 'Предложите детям создать постройку по рисунку.', 'Попросите выделить основные части конструкции и выбрать необходимые детали.' ] },
-          { age:'6–7 лет', task:[ 'Учить детей создавать разные конструкции одного объекта с учетом его назначения.', 'Учить детей подбирать и сочетать детали для постройки.' ], action:[ 'Предложите детям построить мост для пешеходов и мост для транспорта.', 'Попросите определить, чем будут отличаться постройки и какие детали понадобятся для каждой.' ] }
+        "age": "6–7 лет",
+        "task": [
+          "Совершенствовать умение детей рисовать с натуры.",
+          "Учить детей передавать форму, пропорции и характерные особенности предметов."
+        ],
+        "action": [
+          "Поставьте перед детьми вазу и предложите нарисовать ее с натуры.",
+          "Попросите рассмотреть форму вазы, сравнить ширину горлышка и основания. Перед рисованием обсудите, как разместить изображение на листе."
         ]
       }
-    ];
+    ]
+  },
+  {
+    "id": "clay",
+    "name": "Лепка",
+    "theme": "clay",
+    "details": [
+      {
+        "age": "3–4 года",
+        "task": "учить детей раскатывать пластилин круговыми движениями.",
+        "action": [
+          "Предложите детям слепить яблоки.",
+          "Покажите, как раскатывать комочек пластилина между ладонями."
+        ]
+      },
+      {
+        "age": "4–5 лет",
+        "task": "учить детей прищипывать мелкие детали.",
+        "action": [
+          "Предложите детям слепить птичку.",
+          "Покажите, как прищипнуть пластилин, чтобы получился клюв."
+        ]
+      },
+      {
+        "age": "5–6 лет",
+        "task": [
+          "Учить детей лепить фигуры животных, передавая их характерные особенности.",
+          "Учить детей объединять несколько фигур в сюжетную композицию."
+        ],
+        "action": [
+          "Предложите детям слепить курицу с цыплятами.",
+          "Предложите сделать курицу крупнее цыплят и показать различия в их внешнем виде."
+        ]
+      },
+      {
+        "age": "6–7 лет",
+        "task": [
+          "Учить детей передавать позы и движения фигур.",
+          "Учить детей создавать композиции из нескольких фигур, передавать их пропорции."
+        ],
+        "action": [
+          "Предложите детям создать композицию «Дети делают гимнастику».",
+          "Попросите выбрать разные позы, передать положение рук и ног.",
+          "Обратите внимание на соотношение размеров головы, туловища и конечностей."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "applique",
+    "name": "Аппликация",
+    "theme": "applique",
+    "details": [
+      {
+        "age": "3–4 года",
+        "task": [
+          "Учить детей составлять изображения из готовых деталей.",
+          "Учить детей аккуратно наклеивать детали на бумагу."
+        ],
+        "action": [
+          "Дайте детям готовые детали ствола и кроны.",
+          "Предложите сначала выложить из них дерево на бумаге.",
+          "Покажите, как нанести клей на детали, приклеить их и прижать салфеткой."
+        ]
+      },
+      {
+        "age": "4–5 лет",
+        "task": "учить детей вырезать круглые и овальные формы путем скругления углов.",
+        "action": [
+          "Предложите детям сделать аппликацию с фруктами.",
+          "Покажите, как вырезать круг из квадрата и овал из прямоугольника."
+        ]
+      },
+      {
+        "age": "5–6 лет",
+        "task": "учить детей вырезать симметричные изображения из бумаги, сложенной пополам.",
+        "action": [
+          "Предложите детям вырезать цветок.",
+          "Покажите, как сложить бумагу пополам и вырезать симметричное изображение."
+        ]
+      },
+      {
+        "age": "6–7 лет",
+        "task": [
+          "Учить детей создавать предметные и сюжетные изображения по замыслу.",
+          "Поощрять использование разных приемов аппликации."
+        ],
+        "action": [
+          "Предложите детям создать композицию с птицами по собственному замыслу.",
+          "Предложите детям самим выбрать приемы аппликации: вырезание, обрывание бумаги или их сочетание."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "building",
+    "name": "Конструирование",
+    "theme": "building",
+    "details": [
+      {
+        "age": "3–4 года",
+        "task": "учить детей располагать строительные детали вертикально, плотно друг к другу или на расстоянии.",
+        "action": [
+          "Предложите детям построить заборчик.",
+          "Покажите, как поставить кирпичики вертикально: сначала вплотную друг к другу, затем с промежутками."
+        ]
+      },
+      {
+        "age": "4–5 лет",
+        "task": [
+          "Учить детей анализировать образец постройки и выделять основные части.",
+          "Учить детей подбирать строительные детали с учетом их формы, величины и устойчивости."
+        ],
+        "action": [
+          "Покажите детям образец гаража для нескольких машин.",
+          "Попросите найти стены, перекрытие и въезд.",
+          "Предложите выбрать детали для каждой части и проверить, насколько устойчивой получится постройка."
+        ]
+      },
+      {
+        "age": "5–6 лет",
+        "task": [
+          "Учить детей выделять основные части и характерные детали конструкций.",
+          "Учить детей строить по рисунку и самостоятельно подбирать строительный материал."
+        ],
+        "action": [
+          "Предложите детям создать постройку по рисунку.",
+          "Попросите выделить основные части конструкции и выбрать необходимые детали."
+        ]
+      },
+      {
+        "age": "6–7 лет",
+        "task": [
+          "Учить детей создавать разные конструкции одного объекта с учетом его назначения.",
+          "Учить детей подбирать и сочетать детали для постройки."
+        ],
+        "action": [
+          "Предложите детям построить мост для пешеходов и мост для транспорта.",
+          "Попросите определить, чем будут отличаться постройки и какие детали понадобятся для каждой."
+        ]
+      }
+    ]
+  }
+];
 
     const icons = {
       drawing: 'data:image/webp;base64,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',
