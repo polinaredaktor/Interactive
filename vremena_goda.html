@@ -26,7 +26,7 @@
     .frame:before,.frame:after { content: ""; position: absolute; width: 120px; height: 85px; border-radius: 55%; pointer-events: none; z-index: -1; }
     .frame:before { top:-45px; left:-43px; transform:rotate(-25deg); background:linear-gradient(130deg,#a873ed,#e4c7ff); }
     .frame:after { top:-49px; right:-34px; transform:rotate(22deg); background:linear-gradient(125deg,#fff1ad,#f7cb78); }
-    .heading { margin: 0 0 12px; text-align: left; }
+    .heading { margin: 0 0 12px; padding: 24px 0 0 22px; text-align: left; }
     .instruction-line { margin:0; color:#3f3258; font-size:clamp(18px,2.5vw,21px); line-height:1.38; }
     .instruction-line strong { font-weight:850; color:#2f2344; }
     .instruction-line span { font-weight:500; }
@@ -140,13 +140,58 @@
       .control { font-size:14px; padding:10px 15px; }
     }
     @media (prefers-reduced-motion: reduce) { *,*:before,*:after { transition:none !important; } }
+
+
+    /* Единый стиль серии: одинаковые верхняя рамка, строка задания и кнопки. */
+    .trainer { max-width:780px; width:100%; margin:0 auto; padding:6px; }
+    .frame {
+      position:relative; isolation:isolate; overflow:hidden;
+      padding:34px 18px 16px;
+      border:2px solid #e8dafa; border-radius:30px;
+      background:radial-gradient(ellipse at 10% 1%,#f1e4ff,transparent 34%),
+                 radial-gradient(ellipse at 98% 0%,#fff0d4,transparent 29%),#fffdfd;
+      box-shadow:0 12px 25px rgba(113,81,172,.12), inset 0 0 0 5px white;
+    }
+    .frame::before, .frame::after {
+      content:""; position:absolute; z-index:0; pointer-events:none;
+      top:-48px; width:120px; height:75px; border-radius:55%; opacity:.9; transform:none;
+    }
+    .frame::before { left:-40px; background:linear-gradient(130deg,#a873ed,#e4c7ff); }
+    .frame::after { right:-40px; background:linear-gradient(125deg,#fff1ad,#f7cb78); }
+    .frame > * { position:relative; z-index:1; }
+    .edu-task-wrap { text-align:left; margin:0 0 12px; padding:0 0 0 12px; }
+    .edu-task { margin:0; color:#3f3258; font-size:18px; font-weight:500; line-height:1.35; text-align:left; }
+    .edu-task strong { color:#2f2344; font-weight:850; }
+    .board, .seasons-board {
+      background:linear-gradient(130deg,#faf5ff,#fff8fc 48%,#fffaf0);
+      border:1px solid #ebdff7; border-radius:22px;
+    }
+    .control, .footer .reset {
+      border:0; min-height:44px; border-radius:13px;
+      padding:10px 16px; font-family:inherit; font-size:15px; font-weight:770;
+      line-height:1.2; cursor:pointer;
+      transition:filter .16s ease,transform .16s ease;
+    }
+    .control:hover, .footer .reset:hover { filter:brightness(.98); transform:translateY(-1px); }
+    .control:active, .footer .reset:active { transform:none; }
+    .control.reset, .footer .reset { color:#544070; background:linear-gradient(140deg,#f1e6ff,#e9d8fa); }
+    .control.check { color:#fff; background:linear-gradient(140deg,#9f75e2,#7b4ec1); }
+    .footer, .action-row { margin-top:12px; gap:8px; }
+    @media (max-width:620px) {
+      .frame { padding:32px 13px 14px; border-radius:22px; }
+      .edu-task-wrap { padding-left:8px; }
+      .edu-task { font-size:16px; line-height:1.45; }
+      .board, .seasons-board { border-radius:18px; }
+      .control, .footer .reset { font-size:14px; min-height:44px; }
+    }
+    @media (max-width:360px) { .trainer { padding:3px; } }
   </style>
 </head>
 <body>
   <main class="trainer" id="trainer">
     <section class="frame" aria-label="Тренажер по временам года">
-      <header class="heading" aria-label="Задание">
-        <p class="instruction-line"><strong>Задание:</strong> <span>Распределите ситуации по временам года.</span></p>
+      <header class="edu-task-wrap" aria-label="Задание">
+        <p class="edu-task"><strong>Задание:</strong> <span>Распределите ситуации по временам года.</span></p>
       </header>
       <section class="seasons-board" aria-label="Времена года">
         <div class="seasons" id="seasons"></div>
@@ -171,7 +216,7 @@
   ];
   const situations = [
     {id:'a1', season:'autumn', text:'Дети сравнивают каштаны и желуди по форме и размеру'},
-    {id:'a2', season:'autumn', text:'Дети сравнивают, как падают крылатки клена и другие семена деревьев'},
+    {id:'a2', season:'autumn', text:'Дети сравнивают, как падают крылатки клена и другие семена деревьев.'},
     {id:'w1', season:'winter', text:'Дети сравнивают следы обуви на снегу и находят различия'},
     {id:'w2', season:'winter', text:'Дети проверяют, где лед растает быстрее: в теплом помещении или в прохладном месте'},
     {id:'s1', season:'spring', text:'Дети наблюдают за первыми ростками на клумбе и отмечают, как они изменились за несколько дней'},
