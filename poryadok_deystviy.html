@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Расположите действия воспитателя по порядку</title>
+  <style>
+    :root {
+      --ink:#2c2340;
+      --violet:#7b4ec1;
+      --focus:#7653c0;
+    }
+    *,*::before,*::after { box-sizing:border-box; }
+    html { -webkit-text-size-adjust:100%; }
+    body { margin:0; color:var(--ink); background:#fff; font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; }
+    button { font:inherit; -webkit-tap-highlight-color:transparent; }
+    button:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+    .trainer { width:100%; max-width:780px; margin:0 auto; padding:6px; }
+    .frame {
+      isolation:isolate; position:relative; overflow:hidden;
+      padding:34px 18px 16px; border:2px solid #e8dafa; border-radius:30px;
+      background:radial-gradient(ellipse at 10% 1%,#f1e4ff,transparent 34%),radial-gradient(ellipse at 98% 0%,#fff0d4,transparent 29%),#fffdfd;
+      box-shadow:0 12px 25px rgba(113,81,172,.12), inset 0 0 0 5px white;
+    }
+    .frame::before,.frame::after {
+      content:""; position:absolute; z-index:0; pointer-events:none;
+      top:-48px; width:120px; height:75px; border-radius:55%; opacity:.9;
+    }
+    .frame::before { left:-40px; background:linear-gradient(130deg,#a873ed,#e4c7ff); }
+    .frame::after { right:-40px; background:linear-gradient(125deg,#fff1ad,#f7cb78); }
+    .frame > * { position:relative; z-index:1; }
+    .edu-task-wrap { text-align:left; margin:0 0 12px; padding:0 0 0 12px; }
+    .edu-task { margin:0; color:#3f3258; font-size:18px; font-weight:500; line-height:1.35; }
+    .edu-task strong { color:#2f2344; font-weight:850; }
+    .task-command { display:block; margin-top:5px; }
+    .board {
+      padding:11px 12px; border:1px solid #ebdff7; border-radius:22px;
+      background:linear-gradient(130deg,#faf5ff,#fff8fc 48%,#fffaf0);
+    }
+    .steps { display:grid; gap:7px; }
+    .step-row { display:grid; grid-template-columns:31px minmax(0,1fr); align-items:center; gap:8px; min-width:0; }
+    .step-number { color:#71529c; font-size:19px; line-height:1; font-weight:850; text-align:center; font-variant-numeric:tabular-nums; }
+    .step-card {
+      --shade1:#fff4f6; --shade2:#ffe9ed; --accent:#93435c;
+      display:block; min-width:0; width:100%; text-align:left; position:relative;
+      border:2px solid #f6cbd4; border-radius:13px;
+      background:linear-gradient(120deg,var(--shade1),var(--shade2));
+      padding:10px 12px; color:#382d48;
+      font-size:13.6px; font-weight:450; line-height:1.35;
+      box-shadow:0 4px 11px rgba(99,72,149,.09), 0 0 0 1px rgba(119,85,157,.055);
+      cursor:grab; user-select:none; -webkit-user-select:none; touch-action:none;
+      transition:border-color .15s,background .15s,box-shadow .15s,transform .15s;
+    }
+    .step-card strong { color:var(--accent); font-weight:820; }
+    .step-card:active { cursor:grabbing; }
+    .step-card:hover { box-shadow:0 6px 13px rgba(99,72,149,.13), 0 0 0 1px rgba(119,85,157,.065); }
+    .step-card.selected { border-color:#865bc9; box-shadow:0 0 0 2px #cdb3f4; }
+    .step-card.drag-target { border-color:#9c72d4; box-shadow:0 0 0 2px #dac6f5; }
+    .step-card.correct {
+      border-color:#75c793;
+      background:linear-gradient(120deg,#f0fbf3,#dff5e7);
+      box-shadow:0 0 0 1px rgba(87,173,116,.18);
+    }
+    .step-card.correct strong { color:#2e7950; }
+    .step-card.is-dragging { opacity:.42; }
+    .step-card:nth-child(n) { overflow-wrap:break-word; }
+    .floating-card {
+      position:fixed; z-index:10000; pointer-events:none; opacity:.96; transform:rotate(-1deg);
+      box-shadow:0 12px 28px rgba(72,51,118,.2) !important; margin:0; box-sizing:border-box;
+    }
+    .action-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; margin-top:12px; }
+    .result { flex:1 1 155px; min-height:20px; font-size:15px; font-weight:780; }
+    .result[data-status="correct"] { color:#28794b; }
+    .result[data-status="incorrect"] { color:#b13c58; }
+    .control {
+      border:0; min-height:44px; border-radius:13px; padding:10px 16px;
+      font:770 15px/1.2 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+      cursor:pointer; transition:filter .16s ease,transform .16s ease;
+    }
+    .control:hover { filter:brightness(.98); transform:translateY(-1px); }
+    .control:active { transform:none; }
+    .control.hint { color:white; background:linear-gradient(140deg,#9f75e2,#7b4ec1); }
+    .control.hint:disabled { cursor:default; opacity:.53; filter:none; transform:none; }
+    .step-card.hint-moving { z-index:4; }
+    .explanation {
+      margin-top:12px; padding:14px 16px; background:linear-gradient(130deg,#f1fbf3,#e7f6ec);
+      border:1px solid #b7dfc2; border-radius:16px; color:#2e4939;
+    }
+    .explanation[hidden] { display:none !important; }
+    .explanation h2 { font-size:16px; line-height:1.3; font-weight:820; margin:0 0 6px; color:#306c46; }
+    .explanation p { margin:0; font-size:14.5px; line-height:1.5; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    @media (max-width:620px) {
+      .frame { padding:32px 13px 14px; border-radius:22px; }
+      .edu-task-wrap { padding-left:8px; }
+      .edu-task { font-size:16px; line-height:1.45; }
+      .board { border-radius:18px; padding:9px 8px; }
+      .step-row { grid-template-columns:23px minmax(0,1fr); gap:5px; }
+      .step-number { font-size:17px; }
+      .step-card { font-size:14px; line-height:1.45; padding:11px 10px; }
+      .control { font-size:14px; min-height:44px; }
+      .result { flex:1 0 100%; min-height:0; }
+    }
+    @media (max-width:360px) {
+      .trainer { padding:3px; }
+      .frame { padding-right:10px; padding-left:10px; }
+      .board { padding:8px 6px; }
+      .step-card { font-size:13.6px; }
+      .action-row { gap:7px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition:none !important; } }
+  </style>
+</head>
+<body>
+  <main class="trainer" id="trainer">
+    <section class="frame" aria-label="Тренажер: порядок действий воспитателя">
+      <header class="edu-task-wrap" aria-label="Задание">
+        <p class="edu-task"><strong>Задание:</strong> Ребенок делает аппликацию из осенних листьев. Воспитатель хочет выяснить, научился ли он приклеивать детали самостоятельно.<strong class="task-command">Распределите действия в правильном порядке.</strong></p>
+      </header>
+      <section class="board" aria-label="Порядок действий">
+        <div class="steps" id="steps"></div>
+      </section>
+      <div class="action-row">
+        <div class="result" id="result" role="status" aria-live="polite"></div>
+        <button type="button" class="control hint" id="hint" aria-label="Подсказка: поставить следующее действие на свое место">Подсказка</button>
+      </div>
+      <section class="explanation" id="explanation" hidden aria-label="Пояснение">
+        <h2>Пояснение</h2>
+        <p>Ребенок уже приклеивает часть листьев сам. Поэтому воспитатель не усложняет задание, а предлагает закрепить знакомый прием. На следующем занятии он проверит, нужна ли ребенку помощь.</p>
+      </section>
+      <p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script>
+    'use strict';
+    const actions = [
+      {id:'observe', lead:'Наблюдаю.', rest:'Смотрю, как ребенок приклеивает листья и когда просит помощи.'},
+      {id:'record', lead:'Записываю.', rest:'«Два листа приклеил сам, третий — после подсказки».'},
+      {id:'compare', lead:'Сравниваю.', rest:'На прошлом занятии ребенок просил помочь приклеить каждый лист.'},
+      {id:'conclude', lead:'Делаю вывод.', rest:'Ребенок стал самостоятельнее, но пока нуждается в подсказках.'},
+      {id:'choose', lead:'Выбираю действие.', rest:'Предлагаю сделать новую аппликацию и самостоятельно приклеить три листа. Помогаю, если ребенок затрудняется.'},
+      {id:'recheck', lead:'Проверяю результат.', rest:'На следующем занятии наблюдаю, сколько листьев ребенок приклеит без помощи.'}
+    ];
+    const byId = Object.fromEntries(actions.map(action=>[action.id,action]));
+    const correctOrder = actions.map(action=>action.id);
+    const initialOrder = ['conclude','observe','choose','record','recheck','compare'];
+    const stepsEl = document.getElementById('steps');
+    const resultEl = document.getElementById('result');
+    const hintButton = document.getElementById('hint');
+    const explanationEl = document.getElementById('explanation');
+    const announcer = document.getElementById('announcer');
+    let order = [...initialOrder];
+    let selectedIndex = null;
+    let hintAnimating = false;
+    let dragging = null;
+    let ignoreClickUntil = 0;
+
+    function updateCompletion() {
+      const completed = order.every((id,i)=>id===correctOrder[i]);
+      resultEl.textContent = completed ? 'Верно' : '';
+      if (completed) resultEl.dataset.status='correct';
+      else resultEl.removeAttribute('data-status');
+      explanationEl.hidden = !completed;
+      hintButton.disabled = completed || hintAnimating;
+    }
+    function render() {
+      stepsEl.innerHTML = order.map((id,i)=>{
+        const data = byId[id];
+        const feedbackClass = id === correctOrder[i] ? ' correct' : '';
+        return `<div class="step-row" data-row="${i}">
+          <span class="step-number" aria-hidden="true">${i+1}.</span>
+          <button type="button" draggable="true" data-index="${i}" data-id="${id}" class="step-card${feedbackClass}${selectedIndex===i?' selected':''}"
+            aria-label="Позиция ${i+1}. ${data.lead} ${data.rest}${selectedIndex===i?'. Выбрана для обмена.':''}"
+            aria-pressed="${selectedIndex===i}"><strong>${data.lead}</strong> ${data.rest}</button>
+        </div>`;
+      }).join('');
+    }
+    function swap(a,b) {
+      if (hintAnimating || a===null || b===null || !Number.isInteger(a) || !Number.isInteger(b) || a<0 || b<0 || a>=order.length || b>=order.length) return;
+      if (a!==b) {
+        [order[a],order[b]]=[order[b],order[a]];
+        announcer.textContent=`Карточки в строках ${a+1} и ${b+1} поменялись местами.`;
+      }
+      selectedIndex=null;
+      render();
+      updateCompletion();
+    }
+    function chooseAt(index) {
+      if (hintAnimating) return;
+      if (selectedIndex===null) {
+        selectedIndex=index;
+        announcer.textContent=`Выбрана карточка в строке ${index+1}. Выберите другую строку, чтобы поменять карточки местами.`;
+        render();
+      } else if (selectedIndex===index) {
+        selectedIndex=null;
+        announcer.textContent='Выбор снят.';
+        render();
+      } else swap(selectedIndex,index);
+    }
+    // Мышь: стандартное перетаскивание HTML Drag and Drop.
+    stepsEl.addEventListener('dragstart',e=>{
+      const card=e.target.closest('.step-card');
+      if (!card || dragging || hintAnimating) { e.preventDefault(); return; }
+      const index=Number(card.dataset.index);
+      dragging={type:'html',from:index};
+      e.dataTransfer.effectAllowed='move';
+      e.dataTransfer.setData('text/plain',String(index));
+      requestAnimationFrame(()=>card.classList.add('is-dragging'));
+    });
+    stepsEl.addEventListener('dragover',e=>{
+      if (!dragging || dragging.type!=='html') return;
+      const card=e.target.closest('.step-card');
+      if (card) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect='move';
+        stepsEl.querySelectorAll('.drag-target').forEach(el=>el.classList.remove('drag-target'));
+        card.classList.add('drag-target');
+      }
+    });
+    stepsEl.addEventListener('drop',e=>{
+      if (!dragging || dragging.type!=='html') return;
+      const card=e.target.closest('.step-card');
+      if (!card) return;
+      e.preventDefault();
+      const from=dragging.from;
+      dragging=null;
+      ignoreClickUntil=performance.now()+350;
+      swap(from,Number(card.dataset.index));
+    });
+    stepsEl.addEventListener('dragend',()=>{
+      dragging=null;
+      stepsEl.querySelectorAll('.drag-target,.is-dragging').forEach(el=>el.classList.remove('drag-target','is-dragging'));
+    });
+
+    // Сенсорное перетаскивание через Pointer Events, включая автопрокрутку.
+    let touchDrag=null;
+    function clearTouchDrag(){
+      if (!touchDrag) return;
+      touchDrag.ghost?.remove();
+      stepsEl.querySelectorAll('.drag-target,.is-dragging').forEach(el=>el.classList.remove('drag-target','is-dragging'));
+      if (touchDrag.scrollFrame) cancelAnimationFrame(touchDrag.scrollFrame);
+      touchDrag=null;
+    }
+    function touchTargetAt(x,y){
+      const el=document.elementFromPoint(x,y);
+      const card=el?.closest('.step-card');
+      return card && stepsEl.contains(card)?Number(card.dataset.index):null;
+    }
+    function scrollLoop(){
+      if (!touchDrag?.active) return;
+      const y=touchDrag.y;
+      const margin=65;
+      let scroll=0;
+      if (y<margin) scroll=-Math.min(14,(margin-y)*.34);
+      if (y>innerHeight-margin) scroll=Math.min(14,(y-(innerHeight-margin))*.34);
+      if (scroll) window.scrollBy(0,scroll);
+      touchDrag.scrollFrame=requestAnimationFrame(scrollLoop);
+    }
+    stepsEl.addEventListener('pointerdown',e=>{
+      if (e.pointerType==='mouse' || !e.isPrimary || hintAnimating) return;
+      const card=e.target.closest('.step-card');
+      if (!card) return;
+      const box=card.getBoundingClientRect();
+      touchDrag={from:Number(card.dataset.index),pointerId:e.pointerId,x:e.clientX,y:e.clientY,
+        startX:e.clientX,startY:e.clientY,offsetX:e.clientX-box.left,offsetY:e.clientY-box.top,
+        width:box.width,height:box.height,active:false,ghost:null,scrollFrame:null};
+      card.setPointerCapture(e.pointerId);
+    });
+    stepsEl.addEventListener('pointermove',e=>{
+      if (!touchDrag || e.pointerId!==touchDrag.pointerId) return;
+      touchDrag.x=e.clientX;
+      touchDrag.y=e.clientY;
+      if (!touchDrag.active && Math.hypot(e.clientX-touchDrag.startX,e.clientY-touchDrag.startY)>9){
+        touchDrag.active=true;
+        const source=stepsEl.querySelector(`.step-card[data-index="${touchDrag.from}"]`);
+        if (!source) return;
+        const ghost=source.cloneNode(true);
+        ghost.classList.add('floating-card');
+        ghost.removeAttribute('data-index');
+        ghost.removeAttribute('draggable');
+        ghost.style.width=`${touchDrag.width}px`;
+        ghost.style.height=`${touchDrag.height}px`;
+        document.body.appendChild(ghost);
+        touchDrag.ghost=ghost;
+        source.classList.add('is-dragging');
+        touchDrag.scrollFrame=requestAnimationFrame(scrollLoop);
+      }
+      if (!touchDrag.active) return;
+      e.preventDefault();
+      touchDrag.ghost.style.left=`${e.clientX-touchDrag.offsetX}px`;
+      touchDrag.ghost.style.top=`${e.clientY-touchDrag.offsetY}px`;
+      stepsEl.querySelectorAll('.drag-target').forEach(el=>el.classList.remove('drag-target'));
+      const target=touchTargetAt(e.clientX,e.clientY);
+      if (target!==null && target!==touchDrag.from) stepsEl.querySelector(`.step-card[data-index="${target}"]`)?.classList.add('drag-target');
+    });
+    function finishTouch(e,cancel=false){
+      if (!touchDrag || e.pointerId!==touchDrag.pointerId) return;
+      const from=touchDrag.from;
+      const active=touchDrag.active;
+      const target=!cancel && active ? touchTargetAt(e.clientX,e.clientY):null;
+      clearTouchDrag();
+      if (active){
+        ignoreClickUntil=performance.now()+450;
+        if (target!==null) swap(from,target);
+        else render();
+      }
+    }
+    stepsEl.addEventListener('pointerup',e=>finishTouch(e));
+    stepsEl.addEventListener('pointercancel',e=>finishTouch(e,true));
+    stepsEl.addEventListener('click',e=>{
+      if (performance.now()<ignoreClickUntil) return;
+      const card=e.target.closest('.step-card');
+      if (card) chooseAt(Number(card.dataset.index));
+    });
+    // Подсказка исправляет самую раннюю неправильную позицию, не трогая верные.
+    // FLIP анимирует перемещение обеих карточек и сдвиг соседних строк.
+    hintButton.addEventListener('click',async()=>{
+      if (hintAnimating) return;
+      const targetIndex = order.findIndex((id,i)=>id!==correctOrder[i]);
+      if (targetIndex===-1) { updateCompletion(); return; }
+      clearTouchDrag();
+      dragging=null;
+      selectedIndex=null;
+      const targetId = correctOrder[targetIndex];
+      const fromIndex = order.indexOf(targetId);
+      const firstRects = new Map([...stepsEl.querySelectorAll('.step-card')].map(card=>[
+        card.dataset.id,card.getBoundingClientRect()
+      ]));
+      [order[fromIndex],order[targetIndex]]=[order[targetIndex],order[fromIndex]];
+      hintAnimating=true;
+      hintButton.disabled=true;
+      render();
+      announcer.textContent=`Подсказка: действие «${byId[targetId].lead}» перемещено на позицию ${targetIndex+1}.`;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!reducedMotion && typeof Element.prototype.animate==='function') {
+        const animations=[];
+        stepsEl.querySelectorAll('.step-card').forEach(card=>{
+          const first=firstRects.get(card.dataset.id);
+          if (!first) return;
+          const last=card.getBoundingClientRect();
+          const deltaX=first.left-last.left;
+          const deltaY=first.top-last.top;
+          if (Math.abs(deltaX)<1 && Math.abs(deltaY)<1) return;
+          card.classList.add('hint-moving');
+          const anim=card.animate([
+            {transform:`translate(${deltaX}px, ${deltaY}px)`},
+            {transform:'translate(0px, 0px)'}
+          ],{duration:480,easing:'cubic-bezier(.22, 1, .36, 1)'});
+          animations.push(anim.finished.catch(()=>{}));
+          anim.addEventListener('finish',()=>card.classList.remove('hint-moving'),{once:true});
+        });
+        await Promise.all(animations);
+      }
+      hintAnimating=false;
+      stepsEl.querySelectorAll('.hint-moving').forEach(card=>card.classList.remove('hint-moving'));
+      updateCompletion();
+      if (order.every((id,i)=>id===correctOrder[i])) announcer.textContent='Все действия расположены правильно. Открыто пояснение.';
+    });
+    render();
+    updateCompletion();
+  </script>
+</body>
+</html>
