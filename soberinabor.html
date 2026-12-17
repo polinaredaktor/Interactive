@@ -32,7 +32,7 @@ footer{justify-content:end;margin-top:16px;flex-wrap:wrap}
 .primary{padding:12px 20px;background:var(--g);color:white;font-weight:bold;border-radius:30px}
 .back h2{color:var(--g)}.back p{margin:14px 0}.back{display:flow-root}
 .gallery{padding:12px;font-weight:bold;display:flex;align-items:center;gap:12px;text-align:left}.gallery img{width:30%;border-radius:9px}
-dialog{padding:0;border:0;border-radius:16px;width:90vw;width:min(94vw,88dvh,950px)}dialog::backdrop{background:#0d1924bf}dialog button{position:absolute;right:8px;top:8px;font-size:28px;width:44px;height:44px;border-radius:50%;box-shadow:0 2px 6px #0002}
+dialog{padding:0;border:0;border-radius:16px;width:90vw;width:min(94vw,88dvh,780px)}dialog::backdrop{background:#0d1924bf}dialog button{position:absolute;right:8px;top:8px;font-size:28px;width:44px;height:44px;border-radius:50%;box-shadow:0 2px 6px #0002}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 @media(max-width:600px){main{padding:14px;border-radius:16px}header svg{display:none}header{font-size:17px}section{padding:13px;margin-top:13px}h2{font-size:20px}.steps i{width:11px}.row{gap:8px}.work{display:block;margin-top:12px}.have{clear:both}.work:after{content:'';display:block;clear:both}h3{font-size:17px}.grid{grid-template-columns:1fr;gap:9px}.opt{padding:10px 12px;min-height:48px}.stats{margin:14px 2px 10px}}
 @media(prefers-reduced-motion:reduce){.opt,.opt.no{animation:none}}
@@ -42,7 +42,7 @@ dialog{padding:0;border:0;border-radius:16px;width:90vw;width:min(94vw,88dvh,950
 .work p:first-child{margin-top:0}.work p:last-child{margin-bottom:0}
 .back .work{grid-template-columns:29% minmax(0,1fr);align-items:start}
 .photo{width:100%;min-width:0}
-dialog{max-width:94vw;max-height:94vh}dialog img{max-height:92vh;object-fit:contain}
+dialog{max-width:780px;max-height:94vh}dialog img{max-height:92vh;object-fit:contain}
 dialog:not([open]){display:none}
 @media(max-width:600px){.work .photo{width:68%;max-width:240px;margin:0 auto 15px}.work{display:block}.row{flex-wrap:wrap}.back .photo{max-width:210px}.gallery{overflow-wrap:anywhere}}
 </style>
@@ -76,7 +76,7 @@ function start(i,focus=true){
 function pick(b,right){
  if(score===3||b.disabled)return;
  b.disabled=true;
- if(!right){b.classList.add('no');live.textContent=b.textContent+'. Не подходит. Выберите другую плашку.';setTimeout(()=>{b.classList.remove('no');b.disabled=false},1050);return}
+ if(!right){b.classList.add('no');live.textContent=b.textContent+'. Не подходит. Выберите другую плашку.';setTimeout(()=>{b.classList.remove('no');if(score<3)b.disabled=false},1050);return}
  score++;b.classList.add('ok');
  const msg='Собрано '+score+' из 3';
  live.textContent=b.textContent+'. Верно. '+msg;
@@ -84,7 +84,7 @@ function pick(b,right){
  const dot=stage.querySelectorAll('.dots i')[score-1];dot.classList.add('active');
  const card=stage.querySelector('section');
  if(score===3){
- stage.querySelectorAll('.opt').forEach(el=>el.disabled=true);
+ stage.querySelectorAll('.opt,.photo').forEach(el=>el.disabled=true);
  setTimeout(async()=>{
  if(!reduced.matches&&card.animate){card.animate([{transform:'perspective(1100px) rotateY(0)'},{transform:'perspective(1100px) rotateY(90deg)'}],210);await new Promise(resolve=>setTimeout(resolve,210))}
  result(index,false);
